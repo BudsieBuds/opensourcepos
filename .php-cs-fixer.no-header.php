@@ -23,10 +23,8 @@ $finder = Finder::create()
         __DIR__ . '/app',
         __DIR__ . '/public',
     ])
-    ->exclude(['Views/errors/html'])
-    ->append([
-        __DIR__ . '/admin/starter/builds',
-    ]);
+    ->exclude(['Views/errors/html', 'Language'])
+    ->notPath('#^Plugins/.+/Language/#');
 
 $overrides = [
     // For updating to coding-standard
