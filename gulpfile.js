@@ -8,6 +8,9 @@ import uglify from 'gulp-uglify';
 import inject from 'gulp-inject';
 import tar from 'gulp-tar';
 import zip from 'gulp-zip';
+import * as dartSass from 'sass'
+import gulpSass from 'gulp-sass'
+const sassCompiler = gulpSass(dartSass)
 
 import { exec } from 'node:child_process';
 import fs from 'node:fs/promises';
@@ -106,15 +109,29 @@ gulp.task('update-licenses', async function() {
 // Group 2: Vendor Themes & Static Asset Copies
 // =============================================================================
 
-// Copy all Bootswatch 5 theme stylesheets to public/resources/bootswatch/
-gulp.task('copy-bootswatch', function() {
-    return pipeline(
-        gulp.src('./node_modules/bootswatch/dist/*/*.min.css*', {
-            base: './node_modules/bootswatch/dist',
-            encoding: false
-        }),
-        gulp.dest('public/resources/bootswatch')
+// Compile native Bootstrap 5 theme stylesheets from SCSS using SASS variables
+gulp.task('compile-theme-styles', function () {
+    const themes = ['blue', 'indigo', 'purple', 'pink', 'red', 'orange', 'yellow', 'green', 'teal', 'cyan'];
+
+    const tasks = themes.map(function (theme) {
+        return pipeline(
+            gulp.src(`./src/scss/themes/theme-${theme}.scss`),
+            sassCompiler({ outputStyle: 'compressed', includePaths: ['node_modules', '.'] }).on('error', sassCompiler.logError),
+            concat('bootstrap.min.css'),
+            gulp.dest(`public/resources/bootswatch/${theme}`)
+        );
+    });
+
+    tasks.push(
+        pipeline(
+            gulp.src('./src/scss/themes/theme-blue.scss'),
+            sassCompiler({ outputStyle: 'compressed', includePaths: ['node_modules', '.'] }).on('error', sassCompiler.logError),
+            concat('bootstrap.min.css'),
+            gulp.dest('public/resources/bootswatch/bootstrap')
+        )
     );
+
+    return Promise.all(tasks);
 });
 
 // Copy base Bootstrap 5 stylesheets (LTR and RTL) to public/resources/bootswatch/bootstrap/
@@ -459,7 +476,7 @@ gulp.task('default',
         'clean',
         gulp.parallel(
             'update-licenses',
-            'copy-bootswatch',
+            'compile-theme-styles',
             'copy-bootstrap',
             'copy-icons',
             'copy-menubar',

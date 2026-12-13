@@ -70,11 +70,13 @@
         "gulp-concat": "^2.6.1",
         "gulp-inject": "^5.0.5",
         "gulp-rev": "^12.0.0",
+        "gulp-sass": "^6.0.1",
         "gulp-tar": "^5.0.0",
         "gulp-uglify": "^3.0.2",
         "gulp-zip": "^6.1.0",
         "license-report": "^6.8.6",
-        "npm-check-updates": "^23.1.1"
+        "npm-check-updates": "^23.1.1",
+        "sass": "^1.109.0"
     },
     "publishConfig": {
         "registry": "https://npm.pkg.github.com/"
